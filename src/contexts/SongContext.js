@@ -1,16 +1,15 @@
-import {createContext, useContext} from "react";
-import {useEffect, useState, useRef} from "react";
-import {API_URL, DOMAIN} from "../env";
+import { createContext, useContext } from "react";
+import { useEffect, useState, useRef } from "react";
+import { API_URL, DOMAIN } from "../env";
 
 const SongsContext = createContext({})
 
-export const SongsProvider = ({children}) => {
+export const SongsProvider = ({ children }) => {
 
     const [audioElement, setAudioElement] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(false);
     const [currentTime, setCurrentTime] = useState(0);
-    const [currentTrack, setCurrentTrack] = useState(null);
     const [isPlaying, setIsPlaying] = useState(false);
     const audioContextRef = useRef(null);
     const [isShuffleMode, setIsShuffleMode] = useState(false);
@@ -48,9 +47,14 @@ export const SongsProvider = ({children}) => {
         }
     ]);
 
+    const [currentTrack, setCurrentTrack] = useState(tracks[0]);
+    const [currentTrackId, setCurrentTrackId] = useState(tracks[0]?.id || null)
+    const currentTrackForId = tracks.find(track => track.id === currentTrackId)
+
+
     const useSongById = (id) => {
         useEffect(() => {
-            if (!loading && tracks.length > 0 ) {
+            if (!loading && tracks.length > 0) {
                 tracks.filter(track => Number(track.id) === Number(id))
             }
         }, [tracks, loading, id])
@@ -70,6 +74,7 @@ export const SongsProvider = ({children}) => {
                 const data = await res.json();
                 setTracks(data)
                 setCurrentTrack(data[0])
+                setCurrentTrackId(data[0].id)
             } catch (err) {
                 setError(err.message);
             } finally {
@@ -153,22 +158,48 @@ export const SongsProvider = ({children}) => {
         const randomTrack = availableTracks[randomIndex];
         setPlayedTracks(prev => [...prev, randomTrack.id])
         setCurrentTrack(randomTrack);
- /* if (audioContextRef.current.state === 'suspended') {
-        audioContextRef.current.resume();
-    }
-
-    audioElement.src = DOMAIN + randomTrack.src;
-    audioElement.currentTime = 0;
-
-    audioElement.play()
-        .then(() => {
-            setIsPlaying(true);
-        })
-        .catch(error => {
-            console.error("Ошибка воспроизведения:", error);
-        }); */
+        setCurrentTrackId(randomTrack.id)
+        /* if (audioContextRef.current.state === 'suspended') {
+               audioContextRef.current.resume();
+           }
+       
+           audioElement.src = DOMAIN + randomTrack.src;
+           audioElement.currentTime = 0;
+       
+           audioElement.play()
+               .then(() => {
+                   setIsPlaying(true);
+               })
+               .catch(error => {
+                   console.error("Ошибка воспроизведения:", error);
+               }); */
         playSound(null, randomTrack);
     }
+
+    // Обновляем состояние
+    // const playRandom = () => {
+    //     if (tracks.length === 0) return;
+
+    //     // Если все треки проиграны - сбрасываем
+    //     if (playedTracks.length >= tracks.length) {
+    //         setPlayedTracks([]);
+    //     }
+
+    //     // Создаем Set для быстрой проверки
+    //     const playedSet = new Set(playedTracks);
+
+    //     // Фильтруем непроигранные треки
+    //     const availableTracks = tracks.filter(track => !playedSet.has(track.id));
+
+    //     // Выбираем случайный трек
+    //     const randomIndex = Math.floor(Math.random() * availableTracks.length);
+    //     const randomTrack = availableTracks[randomIndex];
+
+    //     // Обновляем состояние
+    //     setPlayedTracks(prev => [...prev, randomTrack.id]);
+    //     setCurrentTrack(randomTrack);
+    //     playSound(null, randomTrack);
+    // };
 
     const playFirstSound = (event, track) => {
         if (!audioElement) return;
@@ -183,8 +214,10 @@ export const SongsProvider = ({children}) => {
 
             audioElement.src = DOMAIN + tracks[0].src;
 
-            if (!currentTrack)
+            if (!currentTrack) {
                 setCurrentTrack(track);
+                setCurrentTrackId(track.id)
+            }
 
 
             audioElement.play()
@@ -200,7 +233,7 @@ export const SongsProvider = ({children}) => {
     const playSound = (event, track) => {
         if (!audioElement) return;
 
-        if (currentTrack?.id === track.id  &&  isPlaying ) {
+        if (currentTrack?.id === track.id && isPlaying) {
             audioElement.pause();
             setIsPlaying(false);
             return;
@@ -213,6 +246,7 @@ export const SongsProvider = ({children}) => {
         }
 
         setCurrentTrack(track);
+        setCurrentTrackId(track.id)
 
         if (audioContextRef.current.state === 'suspended') {
             audioContextRef.current.resume();
@@ -236,6 +270,7 @@ export const SongsProvider = ({children}) => {
             audioElement.currentTime = 0;
             setIsPlaying(false);
             setCurrentTrack(null);
+            setCurrentTrackId(null)
         }
     };
 
@@ -284,6 +319,8 @@ export const SongsProvider = ({children}) => {
         playSound,
         useSongById,
         getSongById,
+        currentTrackId,
+        currentTrackForId
     }
 
     return (
