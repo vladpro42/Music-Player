@@ -18,12 +18,10 @@ export default function MusicPlayer() {
         audioElement,
         currentTrack,
         currentTrackId,
-        currentTrackForId,
-        tracks
+        tracks,
+        playSound,
+        togglePlay,
     } = useMusicContext();
-
-    console.log(currentTrackId, currentTrackForId)
-
 
     return (
         <div className="music-app__player bg-slate-200 mt-4 rounded-2xl flex py-4 items-center px-4 justify-between mb-2 fixed bottom-0 left-0 right-0">
@@ -60,7 +58,8 @@ export default function MusicPlayer() {
 
                 <button
                     className={`w-12 h-12 flex rounded-full items-center justify-center bg-primary mr-2`}
-                    onClick={(event) => playFirstSound(event, tracks[0])}
+                    /*onClick={(event) => playFirstSound(event, tracks[0])}*/
+                    onClick={togglePlay}
                 >
                     {isPlaying ? <BiPause size={32} /> : <BiPlay size={32} />}
                 </button>
@@ -69,7 +68,7 @@ export default function MusicPlayer() {
                 >
                     <BiSkipNext size={32} />
                 </button>
-                <button className={`py-2 px-4 rounded-sm bg-slate-200 mr-2 hover:bg-slate-300`} onClick={nextSound}
+                <button className={`py-2 px-4 rounded-sm bg-slate-200 mr-2 hover:bg-slate-300`} onClick={() => playSound(currentTrack)}
                 >
                     <BiRepeat size={21} />
                 </button>
